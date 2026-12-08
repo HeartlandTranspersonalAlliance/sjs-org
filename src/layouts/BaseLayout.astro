@@ -1,0 +1,96 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import BackToTop from "../components/BackToTop.astro";
+import { ClientRouter } from "astro:transitions";
+import "../styles/global.css";
+import { site } from "../data/site";
+import { absoluteUrl, assetPath } from "../utils/paths";
+import frauncesUrl from "../assets/fonts/fraunces-latin.woff2?url";
+import sourceSansUrl from "../assets/fonts/source-sans-3-latin.woff2?url";
+import { getImage } from "astro:assets";
+import logo from "../../public/assets/sjslogo.png";
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+  isNotFound?: boolean;
+}
+
+const {
+  title,
+  description = site.description,
+  image = "/assets/events/ck2026/inside-sanctuary-night.jpeg",
+  isNotFound = false
+} = Astro.props;
+const pageTitle = title === site.name ? title : `${title} | ${site.name}`;
+const siteRoot = Astro.site ?? new URL(site.url);
+const canonical = isNotFound ? undefined : absoluteUrl(Astro.url.pathname, siteRoot);
+const isStaging = siteRoot.hostname === "heartlandtranspersonalalliance.github.io";
+const favicon = await getImage({ src: logo, width: 64, height: 64, format: "png" });
+const previewVars = `--sjs-logo-url: url("${assetPath("/assets/sjslogo.png")}");`;
+const pageTransition = {
+  forwards: {
+    old: {
+      name: "sjs-page-exit",
+      duration: "180ms",
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fillMode: "both",
+    },
+    new: {
+      name: "sjs-page-enter",
+      duration: "210ms",
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fillMode: "both",
+    },
+  },
+  backwards: {
+    old: {
+      name: "sjs-page-exit",
+      duration: "180ms",
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fillMode: "both",
+    },
+    new: {
+      name: "sjs-page-enter",
+      duration: "210ms",
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fillMode: "both",
+    },
+  },
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark" style={previewVars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {(isStaging || isNotFound) && <meta name="robots" content="noindex, follow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {!isStaging && !isNotFound && (
+      <link rel="alternate" type="application/atom+xml" title={`${site.name} news`} href={assetPath("/feed.xml")} />
+    )}
+    <link rel="icon" href={favicon.src} type="image/png" sizes="64x64" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={absoluteUrl(image, siteRoot)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href={frauncesUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sourceSansUrl} as="font" type="font/woff2" crossorigin />
+    <ClientRouter fallback="animate" />
+  </head>
+  <body transition:animate={pageTransition} transition:name="page">
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <BackToTop />
+  </body>
+</html>

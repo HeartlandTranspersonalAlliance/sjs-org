@@ -1,0 +1,15 @@
+---
+import { getCollection } from "astro:content";
+import { withBase } from "../utils/paths";
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("news")).filter((post) => !post.data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post }
+  }));
+}
+
+const { post } = Astro.props;
+return Astro.redirect(withBase(`/news/${post.id}/`), 301);
+---

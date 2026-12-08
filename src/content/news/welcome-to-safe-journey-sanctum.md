@@ -1,0 +1,14 @@
+---
+title: "Welcome to Safe Journey Sanctum"
+description: "Why we started Safe Journey Sanctum and what you can expect when you visit."
+date: 2025-04-29
+image: "/assets/sjslogo.png"
+imageAlt: "Safe Journey Sanctum lotus logo"
+category: "news"
+---
+
+We started Safe Journey Sanctum to give people somewhere quiet to go at festivals, concerts and other live events. Our volunteers offer trauma-informed peer support for people in nonordinary states.
+
+Come sit with us if you need a break or want someone to listen. You decide what support you want. We share evidence-informed harm reduction information without telling you how to make sense of your experience.
+
+You’ll find event announcements, volunteer opportunities, educational resources and updates from our team here.

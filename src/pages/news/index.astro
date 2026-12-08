@@ -1,0 +1,74 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/PageHero.astro";
+import FieldPhoto from "../../components/FieldPhoto.astro";
+import { withBase } from "../../utils/paths";
+import { formatDate } from "../../utils/dates";
+
+const posts = (await getCollection("news"))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const isLogo = (image: string) => image.endsWith("/sjslogo.png");
+---
+
+<BaseLayout title="News" description="News, field notes, event recaps, and educational updates from Safe Journey Sanctum.">
+  <PageHero
+    title="News and field notes"
+    text="Read event recaps and updates on training and volunteering across the Midwest."
+    compact
+  />
+
+  <section class="section">
+    <div class="site-container card-grid news-grid">
+      {
+        posts.map((post) => (
+          <article class="surface post-card">
+            <FieldPhoto src={post.data.image} alt={post.data.imageAlt} class={isLogo(post.data.image) ? "logo-art" : undefined} sizes="(max-width: 760px) calc(100vw - 2.25rem), (max-width: 767px) calc((100vw - 3rem - 24px) / 2), (max-width: 960px) calc((100vw - 4rem - 24px) / 2), 436px" />
+            <div class="post-card-body">
+              <p class="post-meta">
+                {post.data.category} / {formatDate(post.data.date, {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric"
+                })}
+              </p>
+              <h2>{post.data.title}</h2>
+              <p>{post.data.description}</p>
+              <a class="button button-ghost card-action" href={withBase(`/news/${post.id}/`)} aria-label={`Read article: ${post.data.title}`}>Read article</a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .post-meta {
+    color: var(--moss);
+    font-size: 1rem;
+    font-weight: 750;
+  }
+
+  .post-card h2 {
+    font-size: 1.22rem;
+    margin: 0;
+  }
+
+  .post-card p:not(.post-meta) {
+    color: var(--muted);
+  }
+
+  .news-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 56rem;
+  }
+
+  @media (max-width: 760px) {
+    .news-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
